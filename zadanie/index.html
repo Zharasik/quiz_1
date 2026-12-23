@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Задание</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f2;color:#1c1e21;font:17px/1.6 Calibri,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.bar{max-width:820px;margin:0 auto;padding:12px 20px;display:flex;gap:16px;align-items:center;justify-content:flex-end}
+.bar.wide{max-width:1240px}
+.bar .grow{flex:1}
+.lk{background:none;border:0;padding:6px 0;color:#1a5fb4;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lang button{background:none;border:0;padding:6px 8px;color:#5b6169;cursor:pointer}
+.lang button.on{color:#1c1e21;font-weight:700}
+.sheet{max-width:820px;margin:0 auto 40px;background:#fff;padding:56px 72px;border:1px solid #dcdfe3}
+.wide.sheet{max-width:1240px;padding:32px 36px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px}
+h2{font-size:21px;line-height:1.35;margin:28px 0 8px}
+.meta{color:#5b6169;margin:0 0 24px}
+.meta b{color:#1c1e21}
+.doc{overflow-wrap:anywhere}
+.doc h2,.doc h3{margin:26px 0 8px;line-height:1.35}.doc h2{font-size:21px}.doc h3{font-size:18px}
+.doc p{margin:0 0 12px}.doc ul,.doc ol{margin:0 0 14px;padding-left:28px}.doc li{margin:4px 0}
+.doc img{display:block;max-width:100%;height:auto;margin:14px 0;border:1px solid #dcdfe3}
+.doc .tw{overflow-x:auto;margin:0 0 14px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #b9bec5;padding:5px 10px;vertical-align:top;text-align:left}
+.doc a{color:#1a5fb4}
+.hand{border-top:2px solid #1c1e21;margin-top:40px;padding-top:22px}
+.hand h2{margin:0 0 14px}
+.f{margin:0 0 18px}.f>label,.lab{display:block;font-weight:600;margin:0 0 5px}
+.f small{display:block;color:#5b6169;font-size:15px;margin-top:4px}
+input[type=text],input[type=number],input[type=datetime-local],textarea,select{width:100%;padding:10px 12px;border:1px solid #9aa1aa;border-radius:4px;background:#fff;font-size:17px}
+textarea{resize:vertical;min-height:76px}
+:focus-visible{outline:3px solid #8db8ee;outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.btn{display:inline-block;background:#1a5fb4;color:#fff;border:1px solid #1a5fb4;border-radius:4px;padding:11px 24px;font-weight:600;cursor:pointer}
+.btn:disabled{background:#c9ced4;border-color:#c9ced4;color:#4a4f56;cursor:default}
+.btn.sec{background:#fff;color:#1a5fb4}
+.btn.del{background:#fff;color:#b3261e;border-color:#b3261e}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pick{display:block;border:1px dashed #7d858f;border-radius:4px;padding:18px;text-align:center;cursor:pointer;background:#fafbfc}
+.pick b{color:#1a5fb4}.pick span{display:block;font-weight:400;color:#5b6169;font-size:15px}
+.pick.over{background:#e7f0fb}.pick:focus-within{outline:3px solid #8db8ee}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.ths{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.ths:empty{display:none}
+.th{width:150px}.th img{display:block;width:150px;height:110px;object-fit:cover;border:1px solid #b9bec5;cursor:zoom-in}
+.msg{margin:12px 0 0;color:#b3261e;font-weight:600}.msg:empty{display:none}
+.st{border-left:4px solid #1d7a46;padding:2px 0 2px 16px;margin:0 0 20px}
+.st.late{border-color:#b26a00}.st p{margin:0 0 4px}.st .big{font-size:20px;font-weight:700}
+.lt{color:#8f5200;font-weight:600}
+.gr{border:1px solid #1d7a46;padding:14px 18px;margin:0 0 20px}.gr .big{font-size:24px;font-weight:700}.gr p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mut{color:#5b6169}
+.tools{display:flex;flex-wrap:wrap;gap:4px;border:1px solid #9aa1aa;border-bottom:0;border-radius:4px 4px 0 0;padding:6px;background:#f5f6f8}
+.tools button{background:none;border:1px solid transparent;border-radius:3px;padding:5px 11px;cursor:pointer}.tools button:hover{background:#fff;border-color:#c3c8ce}
+.ed{border:1px solid #9aa1aa;border-radius:0 0 4px 4px;min-height:300px;padding:18px 22px}
+.list{width:100%;border-collapse:collapse}.list th{text-align:left;color:#5b6169;font-weight:600;font-size:15px}.list th,.list td{padding:11px 12px 11px 0;border-bottom:1px solid #dcdfe3;vertical-align:top}
+.list .lk{text-align:left;font-weight:600;padding:0}
+.rev{display:grid;grid-template-columns:330px 1fr;gap:32px;align-items:start}
+.sl{border-top:1px solid #dcdfe3}
+.si{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #dcdfe3;padding:10px 12px;cursor:pointer;line-height:1.4}
+.si:hover{background:#f5f6f8}.si.on{background:#e7f0fb}.si b{display:flex;justify-content:space-between;gap:10px}.si span{display:block;font-size:15px;color:#5b6169}.si span.lt{color:#8f5200}
+#pics{border-top:1px solid #dcdfe3;padding-top:18px;margin-top:18px}
+.work img{display:block;max-width:100%;border:1px solid #b9bec5;margin:0 0 16px;cursor:zoom-in}
+.gf{display:grid;grid-template-columns:130px 1fr;gap:0 20px;margin-top:8px}
+.zoom{position:fixed;inset:0;background:rgba(20,22,25,.92);overflow:auto;padding:16px;z-index:9;cursor:zoom-out;text-align:center}.zoom img{max-width:100%;background:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1e21;color:#fff;padding:10px 20px;border-radius:4px;z-index:10;max-width:90vw}
+@media(max-width:760px){
+ body{background:#fff}
+ .bar{padding:8px 18px}.sheet,.wide.sheet{border:0;padding:8px 18px 40px;margin-bottom:0}
+ h1{font-size:25px}.two{grid-template-columns:1fr}.rev,.gf{grid-template-columns:1fr}
+ .hand .btn.main{width:100%}
+ .rev.open .side{display:none}.rev:not(.open) .work{display:none}
+ .th,.th img{width:104px}.th img{height:80px}
+ .list,.list tbody,.list tr,.list td{display:block}.list thead{display:none}.list tr{border-bottom:1px solid #dcdfe3;padding:10px 0}.list td{border:0;padding:1px 0}
+}
+@media(min-width:761px){.back1{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script src="fb/config.js"></script>
+<script>
+(function () {
+"use strict";
+/* ---------- общее ---------- */
+const Q = new URLSearchParams(location.search);
+const HOST = Q.has("host"), TID = (Q.get("t") || "").replace(/[^a-z0-9]/gi, "");
+const EMU = Q.has("emu") && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); /* только для проверки на своём компьютере */
+const MAXF = 5;
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem("zd_" + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("zd_" + k, JSON.stringify(v)); } catch (e) {} } };
+let LANG = LS.get("lang") || (/^kk/i.test(navigator.language || "") ? "kk" : "ru");
+const t_ = (kk, ru) => LANG === "ru" ? ru : kk;
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const app = $("#app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const rid = n => { const abc = "abcdefghijkmnpqrstuvwxyz23456789", a = new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(x => abc[x % abc.length]).join(""); };
+const MON = {ru: "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" "), kk: "қаңтар ақпан наурыз сәуір мамыр маусым шілде тамыз қыркүйек қазан қараша желтоқсан".split(" ")};
+const ms = x => x == null ? null : typeof x === "number" ? x : x.toMillis ? x.toMillis() : null;
+const when = x => { const v = ms(x); if (v == null) return ""; const d = new Date(v); return `${d.getDate()} ${MON[LANG][d.getMonth()]}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const pl = (n, a, b, c) => { const x = n % 100, y = n % 10; return n + " " + (x > 10 && x < 20 ? c : y === 1 ? a : y > 1 && y < 5 ? b : c); };
+function lateBy(at, due) {
+  at = ms(at); if (!due || at == null || at <= due) return "";
+  const m = Math.max(1, Math.floor((at - due) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60, out = [];
+  if (d) out.push(t_(d + " күн", pl(d, "день", "дня", "дней")));
+  if (h) out.push(t_(h + " сағат", pl(h, "час", "часа", "часов")));
+  if (mm && !d) out.push(t_(mm + " минут", pl(mm, "минуту", "минуты", "минут")));
+  return out.join(" ");
+}
+const lateText = (at, due) => { const l = lateBy(at, due); return l && t_("Кеш тапсырылды: " + l + " кешікті", "Сдано поздно, на " + l); };
+function toast(s) { $$(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function zoom(src) { const d = document.createElement("div"); d.className = "zoom"; const i = new Image(); i.src = src; d.appendChild(i); const x = () => { d.remove(); removeEventListener("keydown", k); }, k = e => { if (e.key === "Escape") x(); }; d.onclick = x; addEventListener("keydown", k); document.body.appendChild(d); }
+const bar = (left, wide) => `<div class="bar${wide ? " wide" : ""}">${left || ""}<span class="grow"></span><span class="lang"><button data-lg="kk" class="${LANG === "kk" ? "on" : ""}">Қазақша</button><button data-lg="ru" class="${LANG === "ru" ? "on" : ""}">Русский</button></span></div>`;
+let redraw = () => {};
+document.addEventListener("click", e => { const b = e.target.closest("[data-lg]"); if (b && b.dataset.lg !== LANG) { LANG = b.dataset.lg; LS.set("lang", LANG); document.documentElement.lang = LANG; redraw(); } });
+document.documentElement.lang = LANG;
+const page = (h, left, wide) => { app.innerHTML = bar(left, wide) + `<main class="sheet${wide ? " wide" : ""}">${h}</main>`; };
+const plain = f => { redraw = () => page("<p>" + f() + "</p>"); redraw(); };
+
+/* Картинка с телефона или скриншот: уменьшаем, чтобы быстро отправлялась */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); };
+    im.onload = () => {
+      let side = 1500, d = "";
+      for (let n = 0; n < 6; n++) {
+        const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        d = c.toDataURL("image/jpeg", .8 - n * .06); if (d.length < 420000) break; side *= .88;
+      }
+      URL.revokeObjectURL(url); d.length < 690000 ? res(d) : rej(new Error("big"));
+    };
+    im.src = url;
+  });
+}
+const okImg = d => typeof d === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+
+/* Текст задания: оставляем только обычное оформление документа */
+const TAGS = {P: 1, H2: 1, H3: 1, B: 1, I: 1, U: 1, UL: 1, OL: 1, LI: 1, TABLE: 1, TBODY: 1, THEAD: 1, TR: 1, TD: 1, TH: 1, BR: 1, A: 1, IMG: 1};
+const REN = {STRONG: "B", EM: "I", H1: "H2", H4: "H3", H5: "H3", H6: "H3", DIV: "P"};
+const DROP = {SCRIPT: 1, STYLE: 1, META: 1, LINK: 1, TITLE: 1, IFRAME: 1, OBJECT: 1, SVG: 1, TEMPLATE: 1, NOSCRIPT: 1, HEAD: 1};
+function cleanDoc(html) {
+  const src = new DOMParser().parseFromString(html, "text/html").body, out = document.createElement("div");
+  const walk = (from, to) => from.childNodes.forEach(n => {
+    if (n.nodeType === 3) { to.appendChild(document.createTextNode(n.nodeValue)); return; }
+    if (n.nodeType !== 1) return;
+    let tag = n.tagName.toUpperCase(); if (DROP[tag]) return;
+    tag = REN[tag] || tag;
+    if (tag === "P" && (n.querySelector("p,div,ul,ol,table,h1,h2,h3") || /^(LI|TD|TH|P)$/.test(to.tagName))) { walk(n, to); return; }
+    if (!TAGS[tag]) { walk(n, to); return; }
+    if (tag === "IMG") { const i = n.getAttribute("data-i"); if (!/^[a-z0-9]{6,20}$/.test(i || "")) return; const im = document.createElement("img"); im.setAttribute("data-i", i); im.alt = ""; to.appendChild(im); return; }
+    const el = document.createElement(tag);
+    if (tag === "A") { const h = n.getAttribute("href") || ""; if (/^https?:\/\//i.test(h)) { el.href = h; el.target = "_blank"; el.rel = "noopener noreferrer"; } else { walk(n, to); return; } }
+    if (tag === "TD" || tag === "TH") ["colspan", "rowspan"].forEach(a => { const v = +n.getAttribute(a); if (v > 1 && v < 50) el.setAttribute(a, v); });
+    to.appendChild(el); walk(n, el);
+  });
+  walk(src, out);
+  $$("p", out).forEach(p => { if (!p.textContent.trim() && !p.querySelector("img,br")) p.remove(); });
+  return out.innerHTML;
+}
+async function fillImgs(root, tid, cache) {
+  await Promise.all($$("img[data-i]", root).map(async im => {
+    const i = im.dataset.i;
+    try { if (!cache[i]) { const s = await db.doc(`tasks/${tid}/imgs/${i}`).get(); cache[i] = s.exists && s.data().data; } } catch (e) {}
+    if (okImg(cache[i])) { im.src = cache[i]; im.style.cursor = "zoom-in"; } else im.remove();
+  }));
+}
+
+/* ---------- Firebase ---------- */
+const TS = () => firebase.firestore.FieldValue.serverTimestamp();
+const fb = firebase.initializeApp(EMU ? {apiKey: "x", projectId: "demo-zd"} : window.FB_CONFIG, HOST ? "host" : "student");
+const auth = fb.auth(), db = fb.firestore();
+if (EMU) { auth.useEmulator("http://localhost:9099", {disableWarnings: true}); db.useEmulator("localhost", 8080); }
+const authReady = new Promise(r => { const u = auth.onAuthStateChanged(x => { u(); r(x); }); });
+
+if (HOST) Teacher(); else if (TID) Student(); else plain(() => t_("Мұғалім берген сілтемені ашыңыз.", "Откройте ссылку, которую дал преподаватель."));
+
+/* ================= СТУДЕНТ ================= */
+async function Student() {
+  let task, sub = null, files = [], me = LS.get("me"), sid = null, off = null, sending = false, again = false, looked = "", ready = false, note = "";
+  const cache = {}, mine = {};
+  plain(() => t_("Жүктелуде…", "Загружается…"));
+  try {
+    const s = await db.doc("tasks/" + TID).get();
+    if (!s.exists) { plain(() => t_("Тапсырма табылмады. Сілтемені тексеріңіз.", "Задание не найдено. Проверьте ссылку.")); return; }
+    task = s.data();
+  } catch (e) { plain(() => t_("Интернет жоқ. Бетті қайта ашыңыз.", "Нет связи с интернетом. Откройте страницу ещё раз.")); return; }
+  document.title = task.title;
+  const html = cleanDoc(task.body || "").replace(/(<p>(<br>|\s)*<\/p>)+$/, "");
+  const uid = async () => { const u = auth.currentUser || await authReady || (await auth.signInAnonymously()).user; return u.uid; };
+  const norm = s => String(s).trim().replace(/\s+/g, " ");
+  const idOf = async p => { const b = new TextEncoder().encode((norm(p.name) + "|" + p.group).toLowerCase()); const h = await crypto.subtle.digest("SHA-256", b); return await uid() + "_" + [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); };
+  redraw = draw; draw();
+  addEventListener("beforeunload", e => { if (sending) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("paste", e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => /^image\//.test(x.type)); if (f.length && $("#file")) { e.preventDefault(); add(f); } });
+  if (me && (!(task.groups || []).length || task.groups.includes(me.group))) await follow(me); else me = null;
+  ready = true; hand();
+
+  /* Подписка на свою работу: оценка появится сама */
+  async function follow(p) {
+    if (off) { off(); off = null; } sub = null;
+    try { sid = await idOf(p); } catch (e) { return; }
+    const want = sid;
+    await new Promise(r => { off = db.doc(`tasks/${TID}/subs/${want}`).onSnapshot({includeMetadataChanges: true}, s => {
+      if (want !== sid) { r(); return; }
+      if (s.metadata.hasPendingWrites) return;
+      const old = sub; sub = s.exists ? s.data() : null; r();
+      if (sub) { me = p; if (sub.score != null) again = false; }
+      if (ready && !sending && JSON.stringify(old) !== JSON.stringify(sub)) hand();
+    }, () => r()); setTimeout(r, 8000); });
+  }
+  function draw() {
+    page(`<h1>${esc(task.title)}</h1><p class="meta">${task.due ? `${t_("Тапсыру мерзімі", "Сдать до")}: <b>${when(task.due)}</b>` : t_("Мерзімі көрсетілмеген", "Срок не указан")}</p>
+      <div class="doc">${html}</div><section class="hand" id="hand"></section>`);
+    $$(".doc table").forEach(t => { const w = document.createElement("div"); w.className = "tw"; t.replaceWith(w); w.appendChild(t); });
+    fillImgs($(".doc"), TID, cache); $(".doc").onclick = e => { if (e.target.tagName === "IMG" && e.target.src) zoom(e.target.src); };
+    hand();
+  }
+  function keep() { if ($("#nm")) { me = me && sub ? me : {name: $("#nm").value, group: $("#gr") ? $("#gr").value : ""}; } if ($("#note")) note = $("#note").value; }
+  function hand() {
+    const box = $("#hand"); if (!box) return; keep();
+    if (!ready) { box.innerHTML = `<p class="mut">${t_("Жүктелуде…", "Загружается…")}</p>`; return; }
+    if (sub && !again) {
+      const late = lateText(sub.at, task.due);
+      box.innerHTML = `<h2>${t_("Менің жұмысым", "Моя работа")}</h2>
+        ${sub.score != null || sub.comment ? `<div class="gr">${sub.score != null ? `<div class="big">${t_("Баға", "Оценка")}: ${sub.score} ${t_("/ 100", "из 100")}</div>` : ""}${sub.comment ? `<p>${t_("Мұғалімнің пікірі", "Комментарий преподавателя")}: ${esc(sub.comment)}</p>` : ""}</div>` : ""}
+        <div class="st${late ? " late" : ""}"><p class="big">${sub.v > 1 ? t_("Жұмыс ауыстырылды", "Работа заменена") : t_("Жұмыс тапсырылды", "Работа сдана")}</p>
+        <p>${esc(sub.name)}${sub.group ? ", " + esc(sub.group) : ""}</p>
+        <p>${sub.v > 1 ? `${t_("Алғаш тапсырылды", "Сдана впервые")}: ${when(sub.first)}<br>${t_("Соңғы ауыстыру", "Последняя замена")}: ${when(sub.at)}` : when(sub.at)}</p>
+        ${late ? `<p class="lt">${late}</p>` : ""}${sub.score == null ? `<p class="mut">${t_("Мұғалім әлі тексерген жоқ. Бағаны осы бетте көресіз.", "Преподаватель ещё не проверил. Оценка появится на этой странице.")}</p>` : ""}</div>
+        <div class="ths" id="mine"></div>${sub.note ? `<p>${t_("Түсініктеме", "Пояснение")}: ${esc(sub.note)}</p>` : ""}
+        <div class="row" style="margin-top:20px">${sub.score == null && sub.v < 20 ? `<button class="btn sec" id="rep">${t_("Жұмысты ауыстыру", "Заменить работу")}</button>` : ""}<button class="lk" id="other">${t_("Мен басқа студентпін", "Я другой студент")}</button></div>`;
+      if ($("#rep")) $("#rep").onclick = () => { again = true; files = []; note = sub.note || ""; hand(); };
+      $("#other").onclick = other; myFiles(); return;
+    }
+    const gs = task.groups || [], p = me || {name: "", group: ""};
+    box.innerHTML = `<h2>${again ? t_("Жұмысты ауыстыру", "Заменить работу") : t_("Жұмысты тапсыру", "Сдать работу")}</h2>
+      ${again ? `<p>${esc(sub.name)}${sub.group ? ", " + esc(sub.group) : ""}. ${t_("Мұғалім жұмыстың ауыстырылғанын көреді.", "Преподаватель увидит, что работа заменена.")}</p>` : `<div class="two"><div class="f"><label for="nm">${t_("Аты-жөніңіз", "Имя и фамилия")}</label><input type="text" id="nm" maxlength="60" autocomplete="name" value="${esc(p.name)}"></div>
+      ${gs.length ? `<div class="f"><label for="gr">${t_("Топ", "Группа")}</label><select id="gr"><option value="">${t_("Таңдаңыз", "Выберите")}</option>${gs.map(g => `<option ${g === p.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>` : ""}</div>`}
+      <div class="f"><span class="lab">${t_("Фото немесе скриншот", "Фото или скриншот")}</span><label class="pick" id="pick"><input type="file" id="file" accept="image/*" multiple><b>${t_("Файл таңдау", "Выбрать файл")}</b><span>${t_("5 суретке дейін. Компьютерде Ctrl+V арқылы қоюға болады.", "До 5 картинок. На компьютере можно вставить через Ctrl+V.")}</span></label><div class="ths" id="ths"></div></div>
+      <div class="f"><label for="note">${t_("Түсініктеме (міндетті емес)", "Пояснение (необязательно)")}</label><textarea id="note" maxlength="2000">${esc(note)}</textarea></div>
+      <div class="row"><button class="btn main" id="go">${again ? t_("Ауыстыру", "Заменить") : t_("Тапсыру", "Сдать")}</button>${again ? `<button class="lk" id="no">${t_("Болдырмау", "Отмена")}</button>` : ""}</div><p class="msg" id="msg" role="alert"></p>`;
+    $("#file").onchange = e => { add([...e.target.files]); e.target.value = ""; };
+    const pk = $("#pick"); pk.ondragover = e => { e.preventDefault(); pk.classList.add("over"); }; pk.ondragleave = () => pk.classList.remove("over"); pk.ondrop = e => { e.preventDefault(); pk.classList.remove("over"); add([...e.dataTransfer.files]); };
+    $("#go").onclick = submit; if ($("#no")) $("#no").onclick = () => { again = false; files = []; note = ""; hand(); };
+    if ($("#nm")) $("#nm").onchange = look; if ($("#gr")) $("#gr").onchange = look;
+    thumbs();
+  }
+  /* Если этот студент уже сдавал с этого устройства, показываем его работу */
+  async function look() {
+    const p = {name: norm($("#nm").value), group: $("#gr") ? $("#gr").value : ""}, k = p.name + "|" + p.group;
+    if (p.name.length < 2 || ((task.groups || []).length && !p.group) || k === looked) return;
+    looked = k; await follow(p); if (sub) LS.set("me", p);
+  }
+  function other() { if (off) off(); off = null; sid = null; sub = null; me = null; again = false; files = []; note = ""; looked = ""; LS.set("me", null); hand(); $("#nm").focus(); }
+  async function myFiles() {
+    const v = sub.v, k = sid + v;
+    if (!mine[k]) try { const q = await db.collection(`tasks/${TID}/subs/${sid}/vers/${v}/files`).get(); mine[k] = q.docs.map(d => d.data().data).filter(okImg); } catch (e) { return; }
+    const m = $("#mine"); if (!m || !sub || k !== sid + sub.v) return;
+    m.innerHTML = mine[k].map((d, i) => `<div class="th"><img src="${d}" alt="${t_("Сурет", "Картинка")} ${i + 1}"></div>`).join(""); $$("img", m).forEach(i => i.onclick = () => zoom(i.src));
+  }
+  function thumbs() {
+    const b = $("#ths"); if (!b) return;
+    b.innerHTML = files.map((d, i) => `<div class="th"><img src="${d}" alt=""><button class="lk" data-x="${i}">${t_("Алып тастау", "Убрать")}</button></div>`).join("");
+    $$("img", b).forEach(i => i.onclick = () => zoom(i.src)); $$("[data-x]", b).forEach(x => x.onclick = () => { if (!sending) { files.splice(+x.dataset.x, 1); thumbs(); } });
+  }
+  const say = s => { const m = $("#msg"); if (m) m.textContent = s; };
+  async function add(list) {
+    if (sending) return; say("");
+    for (const f of list) {
+      if (files.length >= MAXF) { say(t_("5 суреттен артық болмайды.", "Можно прикрепить не больше 5 картинок.")); break; }
+      try { const d = await shrink(f); if (files.length < MAXF) files.push(d); } catch (e) { say(t_("Бұл файл ашылмады. Скриншот немесе JPG, PNG сурет таңдаңыз.", "Этот файл не открылся. Выберите скриншот или картинку JPG, PNG.")); }
+      thumbs();
+    }
+  }
+  async function submit() {
+    if (sending) return; say("");
+    let p = me;
+    if (!again) {
+      p = {name: norm($("#nm").value), group: $("#gr") ? $("#gr").value : ""};
+      if (p.name.length < 2) { say(t_("Аты-жөніңізді жазыңыз.", "Напишите имя и фамилию.")); $("#nm").focus(); return; }
+      if ($("#gr") && !p.group) { say(t_("Топты таңдаңыз.", "Выберите группу.")); $("#gr").focus(); return; }
+    }
+    if (!files.length) { say(t_("Фото немесе скриншот тіркеңіз.", "Прикрепите фото или скриншот.")); return; }
+    note = $("#note").value.trim(); const b = $("#go"), label = b.textContent;
+    sending = true; b.disabled = true; b.textContent = t_("Жіберілуде…", "Отправляется…");
+    const slow = setTimeout(() => say(t_("Интернет баяу. Бетті жаппаңыз, жіберілуде.", "Интернет медленный. Не закрывайте страницу, работа отправляется.")), 12000);
+    try {
+      const id = await idOf(p), ref = db.doc(`tasks/${TID}/subs/${id}`), cur = await ref.get({source: "server"});
+      if (cur.exists && !again) { sending = false; clearTimeout(slow); LS.set("me", p); me = p; await follow(p); hand(); toast(t_("Сіз бұл жұмысты тапсырғансыз.", "Вы уже сдавали эту работу.")); return; }
+      const v = cur.exists ? cur.data().v + 1 : 1, w = db.batch(), n = files.length;
+      if (cur.exists) w.update(ref, {note, v, n, at: TS()});
+      else w.set(ref, {name: p.name, group: p.group, note, v, n, at: TS(), first: TS(), score: null, comment: "", gradedAt: null});
+      w.set(ref.collection("vers").doc(String(v)), {at: TS(), n, note});
+      files.forEach((d, i) => w.set(ref.collection("vers").doc(String(v)).collection("files").doc(String(i)), {data: d}));
+      await w.commit();
+      mine[id + v] = files.slice(); LS.set("me", p); me = p; files = []; note = ""; again = false;
+      await follow(p); sending = false; hand(); $("#hand").scrollIntoView({block: "start"});
+    } catch (e) {
+      console.warn(e); sending = false; b.disabled = false; b.textContent = label;
+      say(e.code === "permission-denied" ? t_("Жұмыс қабылданбады. Мүмкін, баға қойылған. Бетті жаңартыңыз.", "Работа не принята. Возможно, оценка уже стоит. Обновите страницу.") : t_("Жіберілмеді. Интернетті тексеріп, қайта басыңыз.", "Не отправилось. Проверьте интернет и нажмите ещё раз."));
+    }
+    clearTimeout(slow);
+  }
+}
+
+/* ================= ПРЕПОДАВАТЕЛЬ ================= */
+async function Teacher() {
+  document.title = t_("Тапсырмалар", "Задания");
+  let tasks = [], off = null;
+  const imgs = {};
+  const linkOf = id => location.origin + location.pathname + "?t=" + id + (EMU ? "&emu" : "");
+  const copy = async id => { try { await navigator.clipboard.writeText(linkOf(id)); toast(t_("Сілтеме көшірілді", "Ссылка скопирована")); } catch (e) { prompt(t_("Сілтеме", "Ссылка"), linkOf(id)); } };
+  const stop = () => { if (off) off(); off = null; };
+  const dl = d => d ? when(d) : t_("мерзімсіз", "без срока");
+
+  function login(err) {
+    stop(); redraw = () => login(err);
+    page(`<h1>${t_("Мұғалім кірісі", "Вход для преподавателя")}</h1>${err ? `<p>${esc(err)}</p>` : ""}<p><button class="btn" id="in">${t_("Google арқылы кіру", "Войти через Google")}</button></p>`);
+    $("#in").onclick = async () => { try {
+      if (EMU) await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify({sub: Q.get("emu") || "t1", email: (Q.get("emu") || "teacher") + "@example.com", email_verified: true})));
+      else { const g = new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt: "select_account"}); await auth.signInWithPopup(g); }
+      list(); } catch (e) { if (!/popup-closed|cancelled/.test(e.code || "")) login(t_("Кіру мүмкін болмады. Қайталап көріңіз.", "Войти не получилось. Попробуйте ещё раз.")); } };
+  }
+  const denied = async e => { console.warn(e); stop(); if (e.code !== "permission-denied") { toast(t_("Байланыс жоқ", "Нет связи")); return; } await auth.signOut(); login(t_("Бұл аккаунтқа рұқсат жоқ.", "У этого аккаунта нет доступа преподавателя.")); };
+
+  function list() {
+    stop(); let loaded = false;
+    const draw = () => {
+      page(`<div class="row" style="justify-content:space-between;margin-bottom:18px"><h1>${t_("Тапсырмалар", "Задания")}</h1><button class="btn" id="new">${t_("Жаңа тапсырма", "Новое задание")}</button></div>
+        ${!loaded ? `<p class="mut">${t_("Жүктелуде…", "Загружается…")}</p>` : !tasks.length ? `<p>${t_("Әзірге тапсырма жоқ.", "Заданий пока нет.")}</p>` : `<table class="list"><thead><tr><th>${t_("Атауы", "Название")}</th><th>${t_("Топтар", "Группы")}</th><th>${t_("Мерзімі", "Срок")}</th><th></th></tr></thead><tbody>
+        ${tasks.map(t => `<tr><td><button class="lk" data-o="${t.id}">${esc(t.title)}</button></td><td>${esc((t.groups || []).join(", ")) || "—"}</td><td>${dl(t.due)}</td><td><button class="lk" style="font-weight:400" data-c="${t.id}">${t_("Сілтемені көшіру", "Скопировать ссылку")}</button></td></tr>`).join("")}</tbody></table>`}`, `<button class="lk" id="out">${t_("Шығу", "Выйти")}</button>`, true);
+      $("#new").onclick = () => edit(null); $("#out").onclick = async () => { stop(); await auth.signOut(); login(); };
+      $$("[data-o]").forEach(b => b.onclick = () => review(tasks.find(t => t.id === b.dataset.o))); $$("[data-c]").forEach(b => b.onclick = () => copy(b.dataset.c));
+    };
+    redraw = draw; draw();
+    off = db.collection("tasks").onSnapshot(q => { loaded = true; tasks = q.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (b.made || 0) - (a.made || 0)); draw(); }, denied);
+  }
+
+  function edit(t) {
+    stop(); const isNew = !t, id = t ? t.id : rid(12); let busy = false;
+    const loc = v => { if (!v) return ""; const d = new Date(v); return new Date(v - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+    const st = {title: t ? t.title : "", groups: t ? (t.groups || []).join(", ") : LS.get("groups") || "", due: loc(t && t.due), body: t ? cleanDoc(t.body) : ""};
+    const grab = () => { st.title = $("#ti").value; st.groups = $("#gs").value; st.due = $("#du").value; st.body = cleanDoc($("#ed").innerHTML); };
+    const draw = () => {
+      page(`<h1 style="margin-bottom:20px">${isNew ? t_("Жаңа тапсырма", "Новое задание") : t_("Тапсырманы өзгерту", "Изменить задание")}</h1>
+        <div class="f"><label for="ti">${t_("Атауы", "Название")}</label><input type="text" id="ti" maxlength="140" value="${esc(st.title)}"></div>
+        <div class="two"><div class="f"><label for="gs">${t_("Топтар", "Группы")}</label><input type="text" id="gs" value="${esc(st.groups)}"><small>${t_("Үтір арқылы жазыңыз", "Через запятую")}</small></div><div class="f"><label for="du">${t_("Тапсыру мерзімі", "Сдать до")}</label><input type="datetime-local" id="du" value="${st.due}"><small>${t_("Мерзімнен кейін де қабылданады, кешігу көрсетіледі", "После срока работы тоже принимаются, с пометкой об опоздании")}</small></div></div>
+        <div class="f"><span class="lab">${t_("Тапсырма мәтіні", "Текст задания")}</span><div class="tools"><button data-b="H2">${t_("Тақырыпша", "Заголовок")}</button><button data-b="P">${t_("Мәтін", "Обычный текст")}</button><button data-e="bold"><b>${t_("Қалың", "Жирный")}</b></button><button data-e="insertUnorderedList">${t_("Тізім", "Список")}</button><button data-e="insertOrderedList">${t_("Нөмірлі тізім", "Нумерация")}</button><button id="pic">${t_("Сурет", "Картинка")}</button><input type="file" id="pf" accept="image/*" hidden></div>
+        <div class="ed doc" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${t_("Тапсырма мәтіні", "Текст задания")}">${st.body || "<p><br></p>"}</div><small>${t_("Word құжатынан көшіріп қоюға болады. Суреттерді бөлек қосыңыз.", "Можно скопировать из Word и вставить сюда. Картинки добавляйте отдельно.")}</small></div>
+        <div class="row"><button class="btn" id="sv">${t_("Сақтау", "Сохранить")}</button><button class="lk" id="cn">${t_("Болдырмау", "Отмена")}</button><span class="grow" style="flex:1"></span>${isNew ? "" : `<button class="btn del" id="rm">${t_("Жою", "Удалить")}</button>`}</div><p class="msg" id="msg" role="alert"></p>`);
+      const ed = $("#ed"); fillImgs(ed, id, imgs); document.execCommand("defaultParagraphSeparator", false, "p");
+      $$(".tools button").forEach(b => { b.onmousedown = e => e.preventDefault(); });
+      $$("[data-e]").forEach(b => b.onclick = () => { ed.focus(); document.execCommand(b.dataset.e); }); $$("[data-b]").forEach(b => b.onclick = () => { ed.focus(); document.execCommand("formatBlock", false, b.dataset.b); });
+      let rng = null; const save = () => { const s = getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) rng = s.getRangeAt(0).cloneRange(); };
+      ed.onkeyup = ed.onmouseup = save;
+      const putImg = async f => { save(); try { const d = await shrink(f), i = rid(10); imgs[i] = d; const im = document.createElement("img"); im.dataset.i = i; im.src = d; const p = document.createElement("p"); p.innerHTML = "<br>";
+        let at = rng && ed.contains(rng.endContainer) ? rng.endContainer : null; while (at && at !== ed && at.parentNode !== ed) at = at.parentNode;
+        if (at && at !== ed) at.after(im, p); else ed.append(im, p); const r = document.createRange(); r.setStart(p, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); rng = r.cloneRange();
+        } catch (e) { toast(t_("Сурет ашылмады", "Картинка не открылась")); } };
+      $("#pic").onclick = () => { save(); $("#pf").click(); }; $("#pf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f) await putImg(f); };
+      ed.onpaste = e => { e.preventDefault(); const c = e.clipboardData, h = c.getData("text/html"), x = c.getData("text/plain"), f = [...c.files].find(y => /^image\//.test(y.type));
+        if (f && !x.trim()) { putImg(f); return; }
+        document.execCommand("insertHTML", false, h ? cleanDoc(h) : x.split(/\r?\n/).filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join("")); };
+      ed.ondrop = e => { const f = [...e.dataTransfer.files].find(y => /^image\//.test(y.type)); e.preventDefault(); if (f) putImg(f); };
+      $("#cn").onclick = () => isNew ? list() : review(t); $("#sv").onclick = submit; if ($("#rm")) $("#rm").onclick = remove;
+    };
+    redraw = () => { grab(); draw(); }; draw();
+    async function submit() {
+      if (busy) return; grab(); const m = $("#msg"); m.textContent = "";
+      const title = st.title.trim(), groups = [...new Set(st.groups.split(/[,;\n]/).map(x => x.trim().slice(0, 40)).filter(Boolean))], due = st.due ? new Date(st.due).getTime() : null;
+      if (!title) { m.textContent = t_("Атауын жазыңыз.", "Напишите название."); return; }
+      if (st.body.length > 300000) { m.textContent = t_("Мәтін тым ұзын.", "Текст слишком длинный."); return; }
+      busy = true; $("#sv").disabled = true;
+      try {
+        const used = [...st.body.matchAll(/data-i="([a-z0-9]+)"/g)].map(x => x[1]), had = t ? [...t.body.matchAll(/data-i="([a-z0-9]+)"/g)].map(x => x[1]) : [];
+        for (const i of used) if (!had.includes(i) && imgs[i]) await db.doc(`tasks/${id}/imgs/${i}`).set({data: imgs[i]});
+        const o = {title, groups, due, body: st.body, made: t ? t.made : Date.now()};
+        await db.doc("tasks/" + id).set(o);
+        for (const i of had) if (!used.includes(i)) await db.doc(`tasks/${id}/imgs/${i}`).delete();
+        LS.set("groups", groups.join(", ")); toast(t_("Сақталды", "Сохранено")); review(Object.assign({id}, o));
+      } catch (e) { busy = false; if (e.code === "permission-denied") denied(e); else { $("#sv").disabled = false; m.textContent = t_("Сақталмады. Интернетті тексеріңіз.", "Не сохранилось. Проверьте интернет."); } }
+    }
+    async function remove() {
+      if (busy || !confirm(t_("Тапсырма мен барлық жұмыстар, бағалар біржола жойылады. Жою керек пе?", "Задание, все сданные работы и оценки удалятся навсегда. Удалить?"))) return;
+      busy = true; $("#rm").disabled = true; toast(t_("Жойылуда…", "Удаляется…"));
+      try {
+        const wipe = async q => { for (const d of (await q.get()).docs) await d.ref.delete(); }, root = db.doc("tasks/" + id);
+        for (const s of (await root.collection("subs").get()).docs) { for (const v of (await s.ref.collection("vers").get()).docs) { await wipe(v.ref.collection("files")); await v.ref.delete(); } await s.ref.delete(); }
+        await wipe(root.collection("imgs")); await root.delete(); toast(t_("Жойылды", "Удалено")); list();
+      } catch (e) { busy = false; $("#rm").disabled = false; toast(t_("Толық жойылмады. Қайталап көріңіз.", "Удалилось не всё. Попробуйте ещё раз.")); }
+    }
+  }
+
+  function review(t) {
+    stop(); let subs = null, cur = null, ver = null, grp = "", only = false; const pics = {}, drafts = {};
+    const shown = () => (subs || []).filter(s => (!grp || s.group === grp) && (!only || s.score == null || s.id === cur));
+    const keep = () => { if (cur && $("#sc")) drafts[cur] = {score: $("#sc").value, comment: $("#cm").value}; };
+    const draw = () => {
+      page(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>${esc(t.title)}</h1><p class="meta">${esc((t.groups || []).join(", "))}${(t.groups || []).length ? ". " : ""}${t.due ? t_("Мерзімі", "Сдать до") + ": " + when(t.due) : t_("Мерзімсіз", "Без срока")}</p></div>
+        <div class="row"><button class="btn sec" id="cp">${t_("Сілтемені көшіру", "Скопировать ссылку")}</button><button class="btn sec" id="ch">${t_("Өзгерту", "Изменить")}</button></div></div>
+        <div class="rev${cur ? " open" : ""}"><div class="side"><div class="f"><label for="fg">${t_("Топ", "Группа")}</label><select id="fg"><option value="">${t_("Барлық топтар", "Все группы")}</option>${[...new Set([...(t.groups || []), ...(subs || []).map(s => s.group)])].filter(Boolean).map(g => `<option ${g === grp ? "selected" : ""}>${esc(g)}</option>`).join("")}</select><label style="font-weight:400;margin-top:10px"><input type="checkbox" id="on" ${only ? "checked" : ""}> ${t_("Тек тексерілмегендер", "Только непроверенные")}</label></div><p class="mut" id="cnt"></p><div class="sl" id="sl"></div></div><div class="work" id="work"></div></div>`, `<button class="lk" id="bk">${t_("Барлық тапсырмалар", "Все задания")}</button>`, true);
+      $("#bk").onclick = list; $("#cp").onclick = () => copy(t.id); $("#ch").onclick = () => edit(t);
+      $("#fg").onchange = e => { grp = e.target.value; side(); }; $("#on").onchange = e => { only = e.target.checked; side(); };
+      side(); work();
+    };
+    const side = () => {
+      const a = shown(), all = (subs || []).filter(s => !grp || s.group === grp);
+      $("#cnt").textContent = subs ? t_(`Тапсырылды: ${all.length}, тексерілмеген: ${all.filter(s => s.score == null).length}`, `Сдано: ${all.length}, не проверено: ${all.filter(s => s.score == null).length}`) : t_("Жүктелуде…", "Загружается…");
+      $("#sl").innerHTML = a.map(s => { const l = lateText(s.at, t.due); return `<button class="si ${s.id === cur ? "on" : ""}" data-s="${esc(s.id)}"><b>${esc(s.name)}<i style="font-style:normal">${s.score != null ? s.score : ""}</i></b><span>${s.group ? esc(s.group) + ". " : ""}${when(s.at)}</span>${l ? `<span class="lt">${l}</span>` : ""}${s.v > 1 ? `<span>${t_("Жұмыс ауыстырылды", "Работа заменена")}</span>` : ""}</button>`; }).join("");
+      $$("[data-s]").forEach(b => b.onclick = () => { keep(); open(b.dataset.s); });
+    };
+    const open = id => { cur = id; const s = subs.find(x => x.id === id); ver = s ? s.v : null; $(".rev").classList.toggle("open", !!cur); side(); work(); if (innerWidth <= 760) scrollTo(0, 0); };
+    async function work() {
+      const w = $("#work"), s = (subs || []).find(x => x.id === cur);
+      if (!s) { w.innerHTML = subs && !subs.length ? `<p>${t_("Әзірге ешкім тапсырған жоқ. Сілтемені студенттерге жіберіңіз.", "Пока никто не сдал. Отправьте ссылку студентам.")}</p>` : subs ? `<p class="mut">${t_("Тізімнен жұмысты таңдаңыз.", "Выберите работу из списка.")}</p>` : ""; return; }
+      const d = drafts[cur] || {score: s.score == null ? "" : s.score, comment: s.comment || ""}, last = s.v;
+      w.innerHTML = `<button class="lk back1" id="b1">${t_("Тізімге", "К списку работ")}</button><h2 style="margin-top:0">${esc(s.name)}${s.group ? ", " + esc(s.group) : ""}</h2><div id="vi"></div>
+        ${last > 1 ? `<div class="f" style="max-width:420px"><label for="vs">${t_("Жұмыс ауыстырылды, нұсқасы", "Работа заменена, показать версию")}</label><select id="vs">${Array.from({length: last}, (_, i) => last - i).map(v => `<option value="${v}" ${v === ver ? "selected" : ""}>${v === last ? t_(`${v} (соңғы)`, `${v} (последняя)`) : v}</option>`).join("")}</select></div>` : ""}
+        <div class="gf"><div class="f"><label for="sc">${t_("Баға, 0–100", "Оценка, 0–100")}</label><input type="number" id="sc" min="0" max="100" inputmode="numeric" value="${esc(d.score)}"></div><div class="f"><label for="cm">${t_("Пікір", "Комментарий")}</label><textarea id="cm" maxlength="2000">${esc(d.comment)}</textarea></div></div>
+        <div class="row"><button class="btn" id="ok">${t_("Сақтау", "Сохранить")}</button><button class="btn sec" id="nx">${t_("Келесі тексерілмеген", "Следующая непроверенная")}</button></div><p class="msg" id="gm" role="alert"></p><p class="mut">${t_("Баға қойылған соң студент жұмысты ауыстыра алмайды. Рұқсат беру үшін бағаны өшіріп, сақтаңыз.", "После оценки студент не может заменить работу. Чтобы разрешить, сотрите оценку и сохраните.")}</p>
+        <div id="pics"><p class="mut">${t_("Жүктелуде…", "Загружается…")}</p></div>`;
+      $("#b1").onclick = () => { keep(); cur = null; $(".rev").classList.remove("open"); side(); work(); };
+      if ($("#vs")) $("#vs").onchange = e => { ver = +e.target.value; load(s); };
+      $("#ok").onclick = () => grade(s); $("#nx").onclick = () => { keep(); const a = subs.filter(x => (!grp || x.group === grp) && x.score == null && x.id !== cur); if (a.length) open(a[0].id); else toast(t_("Басқа тексерілмеген жұмыс жоқ", "Других непроверенных работ нет")); };
+      load(s);
+    }
+    async function load(s) {
+      const v = ver, k = s.id + "/" + v;
+      try { if (!pics[k]) { const r = db.doc(`tasks/${t.id}/subs/${s.id}/vers/${v}`), [a, b] = await Promise.all([r.get(), r.collection("files").get()]); pics[k] = {i: a.data(), f: b.docs.map(d => d.data().data).filter(okImg)}; } } catch (e) { if (cur === s.id && $("#pics")) $("#pics").textContent = t_("Жүктелмеді. Интернетті тексеріңіз.", "Не загрузилось. Проверьте интернет."); return; }
+      if (cur !== s.id || ver !== v || !$("#pics")) return;
+      const p = pics[k], l = lateText(p.i.at, t.due);
+      $("#vi").innerHTML = `<p style="margin-top:0">${v > 1 ? t_("Ауыстырылды", "Заменена") : t_("Тапсырылды", "Сдана")}: ${when(p.i.at)}${l ? `<br><span class="lt">${l}</span>` : ""}</p>${p.i.note ? `<p>${t_("Түсініктеме", "Пояснение")}: ${esc(p.i.note)}</p>` : ""}`;
+      $("#pics").innerHTML = p.f.map((d, i) => `<img src="${d}" alt="${t_("Жұмыс", "Работа")} ${i + 1}">`).join(""); $$("#pics img").forEach(i => i.onclick = () => zoom(i.src));
+    }
+    async function grade(s) {
+      const raw = $("#sc").value.trim(), n = raw === "" ? null : Number(raw), m = $("#gm"); m.textContent = "";
+      if ($("#sc").validity.badInput || (n !== null && (!Number.isInteger(n) || n < 0 || n > 100))) { m.textContent = t_("0-ден 100-ге дейінгі бүтін сан жазыңыз.", "Напишите целое число от 0 до 100."); return; }
+      const b = $("#ok"); b.disabled = true;
+      try { await db.doc(`tasks/${t.id}/subs/${s.id}`).update({score: n, comment: $("#cm").value.trim(), gradedAt: n === null ? null : TS()}); delete drafts[s.id]; toast(t_("Сақталды", "Сохранено")); }
+      catch (e) { m.textContent = t_("Сақталмады. Интернетті тексеріңіз.", "Не сохранилось. Проверьте интернет."); }
+      b.disabled = false;
+    }
+    redraw = () => { keep(); draw(); }; draw();
+    off = db.collection(`tasks/${t.id}/subs`).onSnapshot(q => {
+      const first = !subs, was = cur && (subs || []).find(x => x.id === cur);
+      subs = q.docs.map(d => Object.assign({id: d.id}, d.data({serverTimestamps: "estimate"}))).sort((a, b) => ms(b.at) - ms(a.at));
+      const now = cur && subs.find(x => x.id === cur);
+      side(); if (first || (was && now && was.v !== now.v)) { keep(); if (now) ver = now.v; work(); } else if (!cur) work();
+    }, denied);
+  }
+  if (await authReady) list(); else login();
+}
+})();
+</script>
+</body>
+</html>

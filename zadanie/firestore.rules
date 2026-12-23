@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function teacher() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ПОЧТА_ПРЕПОДАВАТЕЛЯ'];
+    }
+
+    match /tasks/{t} {
+      // Задание видит любой, у кого есть ссылка. Список заданий видит только преподаватель.
+      allow get: if true;
+      allow list, write: if teacher();
+
+      match /imgs/{i} {
+        allow read: if true;
+        allow write: if teacher();
+      }
+
+      match /subs/{s} {
+        function owner() {
+          return request.auth != null && s.split('_')[0] == request.auth.uid;
+        }
+        function good() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['name', 'group', 'note', 'v', 'n', 'at', 'first', 'score', 'comment', 'gradedAt'])
+            && d.name is string && d.name.size() > 1 && d.name.size() <= 60
+            && d.group is string && d.group.size() <= 40
+            && d.note is string && d.note.size() <= 2000
+            && d.n is int && d.n >= 1 && d.n <= 5
+            && d.at == request.time;
+        }
+        allow get: if teacher() || owner();
+        allow list, delete: if teacher();
+        allow create: if owner() && good()
+          && exists(/databases/$(db)/documents/tasks/$(t))
+          && request.resource.data.v == 1
+          && request.resource.data.first == request.time
+          && request.resource.data.score == null
+          && request.resource.data.comment == ''
+          && request.resource.data.gradedAt == null;
+        // Студент может заменить работу, пока нет оценки. Оценку и комментарий он менять не может.
+        allow update: if (owner() && good()
+            && resource.data.score == null
+            && resource.data.v < 20
+            && request.resource.data.v == resource.data.v + 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'v', 'n', 'at']))
+          || (teacher()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score', 'comment', 'gradedAt']));
+
+        // Каждая сдача хранится отдельно и после отправки не меняется.
+        match /vers/{v} {
+          allow read: if teacher() || owner();
+          allow delete: if teacher();
+          allow create: if owner()
+            && v == string(getAfter(/databases/$(db)/documents/tasks/$(t)/subs/$(s)).data.v)
+            && request.resource.data.keys().hasOnly(['at', 'n', 'note'])
+            && request.resource.data.at == request.time
+            && request.resource.data.n is int && request.resource.data.n <= 5
+            && request.resource.data.note is string && request.resource.data.note.size() <= 2000;
+
+          match /files/{f} {
+            allow read: if teacher() || owner();
+            allow delete: if teacher();
+            allow create: if owner()
+              && f in ['0', '1', '2', '3', '4']
+              && !exists(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v))
+              && existsAfter(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v))
+              && request.resource.data.keys().hasOnly(['data'])
+              && request.resource.data.data is string
+              && request.resource.data.data.size() < 700000
+              && request.resource.data.data.matches('data:image/jpeg;base64,.*');
+          }
+        }
+      }
+    }
+  }
+}
