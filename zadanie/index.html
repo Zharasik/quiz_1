@@ -53,6 +53,7 @@ textarea{resize:vertical;min-height:76px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .ths{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.ths:empty{display:none}
 .th{width:150px}.th img{display:block;width:150px;height:110px;object-fit:cover;border:1px solid var(--line2);cursor:zoom-in}
+.dfs:not(:empty){margin-top:12px}.df{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid var(--line2);padding:8px 14px;margin:0 0 8px}.df span{min-width:0;overflow-wrap:anywhere}.df i{font-style:normal;color:var(--mut);white-space:nowrap}.df .lk{flex:none}
 .msg{margin:12px 0 0;color:var(--bad);font-weight:600}.msg:empty{display:none}
 .st{border-left:4px solid var(--ok);padding:2px 0 2px 16px;margin:0 0 20px}
 .st.late{border-color:var(--late)}.st p{margin:0 0 4px}.st .big{font-size:20px;font-weight:700}
@@ -151,6 +152,25 @@ function shrink(file) {
 }
 const okImg = d => typeof d === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
 
+/* Документы: хранятся частями, скачиваются по нажатию */
+const DOCS = ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "pdf", "txt", "rtf", "csv", "odt", "ods", "odp"], DOCMAX = 5 * 1024 * 1024, PART = 700000;
+const extOf = n => (/\.([a-z0-9]+)$/i.exec(n || "") || ["", ""])[1].toLowerCase();
+const fname = n => { const e = extOf(n), b = String(n).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]/g, " ").trim(); return b.length <= 120 ? b : b.slice(0, 118 - e.length) + "." + e; };
+const size = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + t_(" КБ", " КБ") : (b / 1048576).toFixed(1).replace(".", ",") + t_(" МБ", " МБ");
+const okFile = f => f && (okImg(f.data) || (typeof f.name === "string" && DOCS.includes(extOf(f.name)) && f.parts > 0));
+const readFiles = q => q.docs.map(d => Object.assign({i: d.id}, d.data())).sort((a, b) => a.i - b.i).filter(okFile);
+const docRow = (f, i, act) => `<div class="df"><span><b>${esc(f.name)}</b> <i>${size(f.size)}</i></span>${act || `<button class="lk" data-dl="${i}">${t_("Жүктеп алу", "Скачать")}</button>`}</div>`;
+async function download(ver, f, btn) {
+  btn.disabled = true;
+  try {
+    const got = await Promise.all(Array.from({length: f.parts}, (_, k) => ver.collection("parts").doc(f.i + "_" + k).get()));
+    if (got.some(d => !d.exists)) throw new Error("part");
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob(got.map(d => d.data().b.toUint8Array()), {type: "application/octet-stream"}));
+    a.href = u; a.download = fname(f.name); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch (e) { console.warn(e); toast(t_("Жүктелмеді. Интернетті тексеріңіз.", "Не скачалось. Проверьте интернет.")); }
+  btn.disabled = false;
+}
+
 /* Текст задания: оставляем только обычное оформление документа */
 const TAGS = {P: 1, H2: 1, H3: 1, B: 1, I: 1, U: 1, UL: 1, OL: 1, LI: 1, TABLE: 1, TBODY: 1, THEAD: 1, TR: 1, TD: 1, TH: 1, BR: 1, A: 1, IMG: 1};
 const REN = {STRONG: "B", EM: "I", H1: "H2", H4: "H3", H5: "H3", H6: "H3", DIV: "P"};
@@ -208,7 +228,7 @@ async function Student() {
   const idOf = async p => { const b = new TextEncoder().encode((norm(p.name) + "|" + p.group).toLowerCase()); const h = await crypto.subtle.digest("SHA-256", b); return await uid() + "_" + [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); };
   redraw = draw; draw();
   addEventListener("beforeunload", e => { if (sending) { e.preventDefault(); e.returnValue = ""; } });
-  addEventListener("paste", e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => /^image\//.test(x.type)); if (f.length && $("#file")) { e.preventDefault(); add(f); } });
+  addEventListener("paste", e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])]; if (f.length && $("#file")) { e.preventDefault(); add(f); } });
   if (me && (!(task.groups || []).length || task.groups.includes(me.group))) await follow(me); else me = null;
   ready = true; hand();
 
@@ -244,7 +264,7 @@ async function Student() {
         <p>${esc(sub.name)}${sub.group ? ", " + esc(sub.group) : ""}</p>
         <p>${sub.v > 1 ? `${t_("Алғаш тапсырылды", "Сдана впервые")}: ${when(sub.first)}<br>${t_("Соңғы ауыстыру", "Последняя замена")}: ${when(sub.at)}` : when(sub.at)}</p>
         ${late ? `<p class="lt">${late}</p>` : ""}${sub.score == null ? `<p class="mut">${t_("Мұғалім әлі тексерген жоқ. Бағаны осы бетте көресіз.", "Преподаватель ещё не проверил. Оценка появится на этой странице.")}</p>` : ""}</div>
-        <div class="ths" id="mine"></div>${sub.note ? `<p>${t_("Түсініктеме", "Пояснение")}: ${esc(sub.note)}</p>` : ""}
+        <div class="dfs" id="mined"></div><div class="ths" id="mine"></div>${sub.note ? `<p>${t_("Түсініктеме", "Пояснение")}: ${esc(sub.note)}</p>` : ""}
         <div class="row" style="margin-top:20px">${sub.score == null && sub.v < 20 ? `<button class="btn sec" id="rep">${t_("Жұмысты ауыстыру", "Заменить работу")}</button>` : ""}<button class="lk" id="other">${t_("Мен басқа студентпін", "Я другой студент")}</button></div>`;
       if ($("#rep")) $("#rep").onclick = () => { again = true; files = []; note = sub.note || ""; hand(); };
       $("#other").onclick = other; myFiles(); return;
@@ -253,7 +273,7 @@ async function Student() {
     box.innerHTML = `<h2>${again ? t_("Жұмысты ауыстыру", "Заменить работу") : t_("Жұмысты тапсыру", "Сдать работу")}</h2>
       ${again ? `<p>${esc(sub.name)}${sub.group ? ", " + esc(sub.group) : ""}. ${t_("Мұғалім жұмыстың ауыстырылғанын көреді.", "Преподаватель увидит, что работа заменена.")}</p>` : `<div class="two"><div class="f"><label for="nm">${t_("Аты-жөніңіз", "Имя и фамилия")}</label><input type="text" id="nm" maxlength="60" autocomplete="name" value="${esc(p.name)}"></div>
       ${gs.length ? `<div class="f"><label for="gr">${t_("Топ", "Группа")}</label><select id="gr"><option value="">${t_("Таңдаңыз", "Выберите")}</option>${gs.map(g => `<option ${g === p.group ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>` : ""}</div>`}
-      <div class="f"><span class="lab">${t_("Фото немесе скриншот", "Фото или скриншот")}</span><label class="pick" id="pick"><input type="file" id="file" accept="image/*" multiple><b>${t_("Файл таңдау", "Выбрать файл")}</b><span>${t_("5 суретке дейін. Компьютерде Ctrl+V арқылы қоюға болады.", "До 5 картинок. На компьютере можно вставить через Ctrl+V.")}</span></label><div class="ths" id="ths"></div></div>
+      <div class="f"><span class="lab">${t_("Фото, скриншот немесе құжат", "Фото, скриншот или документ")}</span><label class="pick" id="pick"><input type="file" id="file" accept="image/*,${DOCS.map(x => "." + x).join(",")}" multiple><b>${t_("Файл таңдау", "Выбрать файл")}</b><span>${t_("5 файлға дейін: сурет, Word, Excel, PowerPoint, PDF. Скриншотты Ctrl+V арқылы қоюға болады.", "До 5 файлов: картинки, Word, Excel, PowerPoint, PDF. Скриншот можно вставить через Ctrl+V.")}</span></label><div class="dfs" id="dfs"></div><div class="ths" id="ths"></div></div>
       <div class="f"><label for="note">${t_("Түсініктеме (міндетті емес)", "Пояснение (необязательно)")}</label><textarea id="note" maxlength="2000">${esc(note)}</textarea></div>
       <div class="row"><button class="btn main" id="go">${again ? t_("Ауыстыру", "Заменить") : t_("Тапсыру", "Сдать")}</button>${again ? `<button class="lk" id="no">${t_("Болдырмау", "Отмена")}</button>` : ""}</div><p class="msg" id="msg" role="alert"></p>`;
     $("#file").onchange = e => { add([...e.target.files]); e.target.value = ""; };
@@ -271,21 +291,29 @@ async function Student() {
   function other() { if (off) off(); off = null; sid = null; sub = null; me = null; again = false; files = []; note = ""; looked = ""; LS.set("me", null); hand(); $("#nm").focus(); }
   async function myFiles() {
     const v = sub.v, k = sid + v;
-    if (!mine[k]) try { const q = await db.collection(`tasks/${TID}/subs/${sid}/vers/${v}/files`).get(); mine[k] = q.docs.map(d => d.data().data).filter(okImg); } catch (e) { return; }
+    if (!mine[k]) try { const q = await db.collection(`tasks/${TID}/subs/${sid}/vers/${v}/files`).get(); mine[k] = readFiles(q); } catch (e) { return; }
     const m = $("#mine"); if (!m || !sub || k !== sid + sub.v) return;
-    m.innerHTML = mine[k].map((d, i) => `<div class="th"><img src="${d}" alt="${t_("Сурет", "Картинка")} ${i + 1}"></div>`).join(""); $$("img", m).forEach(i => i.onclick = () => zoom(i.src));
+    m.innerHTML = mine[k].filter(f => f.data).map((f, i) => `<div class="th"><img src="${f.data}" alt="${t_("Сурет", "Картинка")} ${i + 1}"></div>`).join(""); $$("img", m).forEach(i => i.onclick = () => zoom(i.src));
+    const dd = $("#mined"), list = mine[k], ver = db.doc(`tasks/${TID}/subs/${sid}/vers/${v}`); dd.innerHTML = list.map((f, i) => f.data ? "" : docRow(f, i)).join(""); $$("[data-dl]", dd).forEach(x => x.onclick = () => download(ver, list[+x.dataset.dl], x));
   }
   function thumbs() {
     const b = $("#ths"); if (!b) return;
-    b.innerHTML = files.map((d, i) => `<div class="th"><img src="${d}" alt=""><button class="lk" data-x="${i}">${t_("Алып тастау", "Убрать")}</button></div>`).join("");
-    $$("img", b).forEach(i => i.onclick = () => zoom(i.src)); $$("[data-x]", b).forEach(x => x.onclick = () => { if (!sending) { files.splice(+x.dataset.x, 1); thumbs(); } });
+    const rm = i => `<button class="lk" data-x="${i}">${t_("Алып тастау", "Убрать")}</button>`;
+    b.innerHTML = files.map((f, i) => f.data ? `<div class="th"><img src="${f.data}" alt="">${rm(i)}</div>` : "").join(""); $("#dfs").innerHTML = files.map((f, i) => f.data ? "" : docRow(f, i, rm(i))).join("");
+    $$("img", b).forEach(i => i.onclick = () => zoom(i.src)); $$("#dfs [data-x], #ths [data-x]").forEach(x => x.onclick = () => { if (!sending) { files.splice(+x.dataset.x, 1); thumbs(); } });
   }
   const say = s => { const m = $("#msg"); if (m) m.textContent = s; };
   async function add(list) {
     if (sending) return; say("");
     for (const f of list) {
-      if (files.length >= MAXF) { say(t_("5 суреттен артық болмайды.", "Можно прикрепить не больше 5 картинок.")); break; }
-      try { const d = await shrink(f); if (files.length < MAXF) files.push(d); } catch (e) { say(t_("Бұл файл ашылмады. Скриншот немесе JPG, PNG сурет таңдаңыз.", "Этот файл не открылся. Выберите скриншот или картинку JPG, PNG.")); }
+      if (files.length >= MAXF) { say(t_("5 файлдан артық болмайды.", "Можно прикрепить не больше 5 файлов.")); break; }
+      if (DOCS.includes(extOf(f.name)) && !/^image\//.test(f.type)) {
+        if (!f.size) say(t_("Бұл файл бос.", "Этот файл пустой."));
+        else if (files.reduce((a, x) => a + (x.size || 0), f.size) > DOCMAX) say(t_("Құжаттар тым үлкен: барлығы 5 МБ-тан аспауы керек.", "Документы слишком большие: вместе можно до 5 МБ."));
+        else try { const bytes = new Uint8Array(await f.arrayBuffer()); if (files.length < MAXF) files.push({name: fname(f.name), size: bytes.length, bytes}); } catch (e) { say(t_("Файл оқылмады. Қайта таңдаңыз.", "Файл не прочитался. Выберите его ещё раз.")); }
+        thumbs(); continue;
+      }
+      try { const d = await shrink(f); if (files.length < MAXF) files.push({data: d}); } catch (e) { say(t_("Бұл файл келмейді. Сурет (JPG, PNG), Word, Excel, PowerPoint немесе PDF таңдаңыз.", "Этот файл не подходит. Выберите картинку (JPG, PNG), Word, Excel, PowerPoint или PDF.")); }
       thumbs();
     }
   }
@@ -297,7 +325,7 @@ async function Student() {
       if (p.name.length < 2) { say(t_("Аты-жөніңізді жазыңыз.", "Напишите имя и фамилию.")); $("#nm").focus(); return; }
       if ($("#gr") && !p.group) { say(t_("Топты таңдаңыз.", "Выберите группу.")); $("#gr").focus(); return; }
     }
-    if (!files.length) { say(t_("Фото немесе скриншот тіркеңіз.", "Прикрепите фото или скриншот.")); return; }
+    if (!files.length) { say(t_("Фото, скриншот немесе құжат тіркеңіз.", "Прикрепите фото, скриншот или документ.")); return; }
     note = $("#note").value.trim(); const b = $("#go"), label = b.textContent;
     sending = true; b.disabled = true; b.textContent = t_("Жіберілуде…", "Отправляется…");
     const slow = setTimeout(() => say(t_("Интернет баяу. Бетті жаппаңыз, жіберілуде.", "Интернет медленный. Не закрывайте страницу, работа отправляется.")), 12000);
@@ -308,9 +336,14 @@ async function Student() {
       if (cur.exists) w.update(ref, {note, v, n, at: TS()});
       else w.set(ref, {name: p.name, group: p.group, note, v, n, at: TS(), first: TS(), score: null, comment: "", gradedAt: null});
       w.set(ref.collection("vers").doc(String(v)), {at: TS(), n, note});
-      files.forEach((d, i) => w.set(ref.collection("vers").doc(String(v)).collection("files").doc(String(i)), {data: d}));
+      const vr = ref.collection("vers").doc(String(v)), done = files.map((f, i) => {
+        if (f.data) { w.set(vr.collection("files").doc(String(i)), {data: f.data}); return {i: String(i), data: f.data}; }
+        const parts = Math.ceil(f.size / PART); w.set(vr.collection("files").doc(String(i)), {name: f.name, size: f.size, parts});
+        for (let k = 0; k < parts; k++) w.set(vr.collection("parts").doc(i + "_" + k), {b: firebase.firestore.Blob.fromUint8Array(f.bytes.slice(k * PART, (k + 1) * PART))});
+        return {i: String(i), name: f.name, size: f.size, parts};
+      });
       await w.commit();
-      mine[id + v] = files.slice(); LS.set("me", p); me = p; files = []; note = ""; again = false;
+      mine[id + v] = done; LS.set("me", p); me = p; files = []; note = ""; again = false;
       await follow(p); sending = false; hand(); $("#hand").scrollIntoView({block: "start"});
     } catch (e) {
       console.warn(e); sending = false; b.disabled = false; b.textContent = label;
@@ -402,7 +435,7 @@ async function Teacher() {
       busy = true; $("#rm").disabled = true; toast(t_("Жойылуда…", "Удаляется…"));
       try {
         const wipe = async q => { for (const d of (await q.get()).docs) await d.ref.delete(); }, root = db.doc("tasks/" + id);
-        for (const s of (await root.collection("subs").get()).docs) { for (const v of (await s.ref.collection("vers").get()).docs) { await wipe(v.ref.collection("files")); await v.ref.delete(); } await s.ref.delete(); }
+        for (const s of (await root.collection("subs").get()).docs) { for (const v of (await s.ref.collection("vers").get()).docs) { await wipe(v.ref.collection("parts")); await wipe(v.ref.collection("files")); await v.ref.delete(); } await s.ref.delete(); }
         await wipe(root.collection("imgs")); await root.delete(); toast(t_("Жойылды", "Удалено")); list();
       } catch (e) { busy = false; $("#rm").disabled = false; toast(t_("Толық жойылмады. Қайталап көріңіз.", "Удалилось не всё. Попробуйте ещё раз.")); }
     }
@@ -443,11 +476,12 @@ async function Teacher() {
     }
     async function load(s) {
       const v = ver, k = s.id + "/" + v;
-      try { if (!pics[k]) { const r = db.doc(`tasks/${t.id}/subs/${s.id}/vers/${v}`), [a, b] = await Promise.all([r.get(), r.collection("files").get()]); pics[k] = {i: a.data(), f: b.docs.map(d => d.data().data).filter(okImg)}; } } catch (e) { if (cur === s.id && $("#pics")) $("#pics").textContent = t_("Жүктелмеді. Интернетті тексеріңіз.", "Не загрузилось. Проверьте интернет."); return; }
+      try { if (!pics[k]) { const r = db.doc(`tasks/${t.id}/subs/${s.id}/vers/${v}`), [a, b] = await Promise.all([r.get(), r.collection("files").get()]); pics[k] = {i: a.data(), f: readFiles(b)}; } } catch (e) { if (cur === s.id && $("#pics")) $("#pics").textContent = t_("Жүктелмеді. Интернетті тексеріңіз.", "Не загрузилось. Проверьте интернет."); return; }
       if (cur !== s.id || ver !== v || !$("#pics")) return;
       const p = pics[k], l = lateText(p.i.at, t.due);
       $("#vi").innerHTML = `<p style="margin-top:0">${v > 1 ? t_("Ауыстырылды", "Заменена") : t_("Тапсырылды", "Сдана")}: ${when(p.i.at)}${l ? `<br><span class="lt">${l}</span>` : ""}</p>${p.i.note ? `<p>${t_("Түсініктеме", "Пояснение")}: ${esc(p.i.note)}</p>` : ""}`;
-      $("#pics").innerHTML = p.f.map((d, i) => `<img src="${d}" alt="${t_("Жұмыс", "Работа")} ${i + 1}">`).join(""); $$("#pics img").forEach(i => i.onclick = () => zoom(i.src));
+      $("#pics").innerHTML = p.f.map((f, i) => f.data ? "" : docRow(f, i)).join("") + p.f.map((f, i) => f.data ? `<img src="${f.data}" alt="${t_("Жұмыс", "Работа")} ${i + 1}">` : "").join("");
+      $$("#pics [data-dl]").forEach(x => x.onclick = () => download(db.doc(`tasks/${t.id}/subs/${s.id}/vers/${v}`), p.f[+x.dataset.dl], x)); $$("#pics img").forEach(i => i.onclick = () => zoom(i.src));
     }
     async function grade(s) {
       const raw = $("#sc").value.trim(), n = raw === "" ? null : Number(raw), m = $("#gm"); m.textContent = "";

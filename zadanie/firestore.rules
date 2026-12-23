@@ -60,17 +60,41 @@ service cloud.firestore {
             && request.resource.data.n is int && request.resource.data.n <= 5
             && request.resource.data.note is string && request.resource.data.note.size() <= 2000;
 
+          // Файлы можно добавить только вместе со сдачей, потом уже нельзя.
+          function sending() {
+            return owner()
+              && !exists(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v))
+              && existsAfter(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v));
+          }
+
           match /files/{f} {
+            function image() {
+              let d = request.resource.data;
+              return d.keys().hasOnly(['data'])
+                && d.data is string
+                && d.data.size() < 700000
+                && d.data.matches('data:image/jpeg;base64,.*');
+            }
+            function document() {
+              let d = request.resource.data;
+              return d.keys().hasOnly(['name', 'size', 'parts'])
+                && d.name is string && d.name.size() <= 120
+                && d.name.lower().matches('.*[.](doc|docx|xls|xlsx|ppt|pptx|pdf|txt|rtf|csv|odt|ods|odp)')
+                && d.size is int && d.size > 0 && d.size <= 5242880
+                && d.parts is int && d.parts >= 1 && d.parts <= 8;
+            }
             allow read: if teacher() || owner();
             allow delete: if teacher();
-            allow create: if owner()
-              && f in ['0', '1', '2', '3', '4']
-              && !exists(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v))
-              && existsAfter(/databases/$(db)/documents/tasks/$(t)/subs/$(s)/vers/$(v))
-              && request.resource.data.keys().hasOnly(['data'])
-              && request.resource.data.data is string
-              && request.resource.data.data.size() < 700000
-              && request.resource.data.data.matches('data:image/jpeg;base64,.*');
+            allow create: if f in ['0', '1', '2', '3', '4'] && sending() && (image() || document());
+          }
+
+          match /parts/{p} {
+            allow read: if teacher() || owner();
+            allow delete: if teacher();
+            allow create: if p.matches('[0-4]_[0-7]') && sending()
+              && request.resource.data.keys().hasOnly(['b'])
+              && request.resource.data.b is bytes
+              && request.resource.data.b.size() <= 700000;
           }
         }
       }
